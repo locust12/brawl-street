@@ -1,0 +1,61 @@
+GOHOME -> KOR REBUILD. Paste this to the Claude session on the laptop that builds Brawl Street.
+
+Duane, 2 Dec 2026: "i dont want u to copy kirby from smash choose another fighter from brawlhalla we
+already have a kirby ... copy his top 4 moves exactly ... copy his STANCE ... how much he jumps ...
+how he blocks ... everything ... make him playable in the game".
+So GOHOME stops being a MOCHI re-skin and becomes a copy of KOR (Brawlhalla's stone golem).
+
+Pictures + spec page: https://claude.ai/artifact/D7hpsB8U6XQhf8Hr8rkLW2
+Art (in this folder): kor-apose.png (A-pose for the rig), kor-1-golem.png (stance), kor-2-sheet.png
+(turnaround), kor-3-action.png. Rigged GLB from Higgsfield image_to_3d: see GLB line at the bottom.
+
+WHERE GOHOME IS NOW (live game.js on brawlstreet.lol, last-modified 1 Dec 11:44 GMT)
+- 22_chars_more.js: entry id 'gohome' (w 54 h 58, jumps 5, look kind 'bird', specials = MOCHI's)
+- the "GOHOME (1 Dec): the played kit" block: MALLET (sb) + INHALE (nb) built from MOCHI's v2 block
+- roster cut list: 'gohome' is in `cut` ("hidden until the owner approves him")
+- stats table: gohome {weight 80, walk 5.8, power 0.97}; archetype 'Air combos'; throw tkb 'Back Door'
+- give('gohome', { fair: sigDragFair }); sig names { nb OPEN HOUSE, sb EVICTION HAMMER, ub RAISE THE ROOF, db BRICK HOUSE }
+- 14_vo voice: ['kid', 1.25]
+
+WHAT TO CHANGE
+1. Model: replace gohome_glb with the new rigged house golem (pipeline as usual: glbtool.py split onto
+   the DOGE 24-bone rig, gltfpack -cc -kn -km -ke -kv -vtf, cutout -> gohome_cut.webp, new portrait).
+   Kor's arms are NOT attached to his torso in Brawlhalla, so big separate fists are on-model.
+2. Physics, copied from Kor (Brawlhalla stats Str 6 / Dex 5 / Def 7 / Spd 4, a heavy):
+     w 70, h 88, walk 5.3, air 4.2, grav 0.68, fall 12, jump 14.2, djump 13.4,
+     jumps 2   (Brawlhalla: 1 ground jump + 2 air jumps, air jumps nearly full height),
+     weight 118, power 1.1, reach 1.05. Then bench at CPU 9 and tune power to ~50% win rate.
+   Delete the "Five air jumps" text everywhere (blurb, page, tips).
+3. Stance: Kor's hunch. Idle = weight forward, roof low over the window eyes, both fists resting on
+   the floor in front (knuckle stance). Use the rig's guard/idle clip with spine pitched forward and
+   arms hanging to the floor; walk = heavy lumber.
+4. Block: Brawlhalla has no shield, it dodges (spot dodge in place / directional dodge, then a
+   cooldown). Give GOHOME the game's dodge/roll as his defensive option with a heavy, short-hop roll;
+   keep the shared block button working so online/CPU logic doesn't break.
+5. Specials, all copied from Kor's six signatures (Gauntlets + Hammer):
+     sb  EVICTION       = Kor Gauntlet SIDE sig: reach in front, command-grab, swing them all the way
+                          round himself, throw forward. (MV2.catch + spin + forward launch)
+     db  FOUNDATION CRACK = Kor Gauntlet DOWN sig: fist into the floor, brick debris bursts up,
+                          launches everyone near him on both sides (ground AoE, Game.shock both sides)
+     nb  EVICTION HAMMER = Kor Hammer SIDE sig: brick-covered hammer slammed down in front, horizontal
+                          launch. Reuse the existing MALLET (charge + armour) but horizontal KB.
+     ub  CHIMNEY SHOT   = Kor Hammer NEUTRAL sig: stomp, a brick pops up from the chimney, hammer bats
+                          it upward (rising hitbox + upward launch; give it recovery height)
+     dash attack / side smash  MOVING DAY = Kor Hammer DOWN sig: curls into a brick ball, rolls forward
+                          through people (larger hurtbox than hitbox, like Kor), bursts out with a slam
+     grab / forward throw  FORECLOSURE = Kor Gauntlet NEUTRAL sig: reach up, grab, pull down, punch
+                          them diagonally downward (spike)
+   Remove INHALE / OPEN HOUSE, RAISE THE ROOF, BRICK HOUSE, ROOF DRILL, DOUBLE DOORS, sigDragFair.
+   Update ai2 to [['sb','close'],['db','close'],['nb','far'],['ub','up']], archetype 'Grappler',
+   throw tkb 'Foreclosure', trait { name 'Brick Built', kb 0.92 } stays.
+   VO: swap 'kid' for a deep heavy voice.
+6. Ship: take 'gohome' OUT of `cut`, build.py, deploy page + engine together
+   (SKIP_BUILD=1 bash net/deploy.sh) so online doesn't say "different game version".
+
+GLB, DONE (2 Dec):
+- game-ready/gohome_glb.wasm (658,716 b, gltfpack 0.24 -cc -kn -km -ke -kv -vtf, meshopt) +
+  game-ready/gohome_tex.jpg (1024). Drop both into play/assets, replacing the old plush ones.
+- Rig: 24 joints, SAME names as the shared DOGE rig (Hips..headfront..RightToeBase), so anims.json drives it.
+- Raw rigged source: gohome_kor_rigged.glb (Higgsfield image_to_3d job 9a9223e4-3361-4efd-8361-7bffdd804bc5).
+- Still to make there: gohome_cut.webp (Vision cutter on kor-1-golem.png) and the menu portrait.
+- Not yet seen animated in the game: check the fists don't clip the floor in the knuckle stance.
